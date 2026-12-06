@@ -8,7 +8,7 @@ cd "$(dirname "$0")/.."
 UUID=tray-apps-gnome@jgu
 SCHEMA=org.gnome.shell.extensions.tray-apps-gnome.gschema.xml
 PKG=linux-tray-apps-gnome
-VERSION=${VERSION:-0.0.1}
+VERSION=${VERSION:-0.0.4}
 META_VERSION=$(sed -n 's/.*"version-name": "\(.*\)".*/\1/p' extension/metadata.json)
 [ "$META_VERSION" = "$VERSION" ] || { echo "metadata.json version-name ($META_VERSION) differs from VERSION ($VERSION)"; exit 1; }
 

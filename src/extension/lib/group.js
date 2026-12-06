@@ -136,7 +136,9 @@ class GroupButton extends PanelMenu.Button {
         this._empty.add_style_class_name('tag-muted');
         this.menu.addMenuItem(this._empty);
         this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
-        this.menu.addAction(_('Choose apps…'), () => grouper.openPreferences());
+        // like the tray menus of the JGu apps: the extension's own window, and Quit
+        this.menu.addAction(_('Show window'), () => grouper.openPreferences(), 'preferences-system-symbolic');
+        this.menu.addAction(_('Quit'), () => grouper.quit(), 'system-shutdown-symbolic');
         this._rows = new Map();
     }
 
@@ -287,6 +289,10 @@ export class Grouper {
             baseline: null,
             signature: null,
             attention: false,
+            tooltipTitle: null, // from the app's ToolTip, for apps without a Title
+            tooltipAsked: false,
+            iconState: null, // Core.noteIconChange history: spots "live" icons
+            settleId: 0,
             signalIds: [],
         };
         this._entries.set(key, entry);
@@ -314,6 +320,7 @@ export class Grouper {
         if (!entry)
             return;
         this._entries.delete(key);
+        this._clearSettle(entry);
         try {
             for (const id of entry.signalIds)
                 entry.indicator.disconnect(id);
@@ -340,11 +347,9 @@ export class Grouper {
         entry.title = ready ? this.titleOf(entry) : '';
 
         if (ready) {
+            this._fetchTooltipTitle(entry);
             this._remember(entry);
-            const sig = this._signatureOf(entry);
-            if (entry.baseline === null)
-                entry.baseline = sig;
-            entry.signature = sig;
+            this._setSignature(entry, this._signatureOf(entry));
             this._updateAttention(entry);
         }
 
@@ -370,11 +375,51 @@ export class Grouper {
     _onIcon(entry) {
         if (!entry.id)
             return;
-        entry.signature = this._signatureOf(entry);
+        this._setSignature(entry, this._signatureOf(entry));
         this._remember(entry);
         this._updateAttention(entry);
         this._button?.updateRow(entry);
         this._updateBadge();
+    }
+
+    /** Take a new icon signature; note real changes so live icons (graphs, weather) are spotted */
+    _setSignature(entry, sig) {
+        if (entry.baseline === null) {
+            entry.baseline = sig;
+            entry.signature = sig;
+            return;
+        }
+        if (sig === entry.signature)
+            return;
+        entry.signature = sig;
+        const now = this._now();
+        entry.iconState = Core.noteIconChange(entry.iconState, sig, now);
+        // a live icon is never news: what it shows now counts as seen
+        if (Core.isLive(entry.iconState, now))
+            entry.baseline = sig;
+        // look again once the icon has had time to settle
+        this._clearSettle(entry);
+        entry.settleId = GLib.timeout_add(GLib.PRIORITY_DEFAULT_IDLE, Core.SETTLE_S * 1000 + 100, () => {
+            this._idles.delete(entry.settleId);
+            entry.settleId = 0;
+            this._updateAttention(entry);
+            this._button?.updateRow(entry);
+            this._updateBadge();
+            return GLib.SOURCE_REMOVE;
+        });
+        this._idles.add(entry.settleId);
+    }
+
+    _clearSettle(entry) {
+        if (entry.settleId) {
+            GLib.source_remove(entry.settleId);
+            this._idles.delete(entry.settleId);
+            entry.settleId = 0;
+        }
+    }
+
+    _now() {
+        return GLib.get_monotonic_time() / 1e6;
     }
 
     _signatureOf(entry) {
@@ -397,12 +442,15 @@ export class Grouper {
         } catch {
             // keep ''
         }
+        const now = this._now();
         entry.attention = Core.hasAttention({
             status: entry.indicator.status,
             iconName,
             signature: entry.signature,
             baseline: entry.baseline,
             badgeOnIconChange: this._settings.get_boolean('badge-on-icon-change'),
+            settled: Core.isSettled(entry.iconState, now),
+            live: Core.isLive(entry.iconState, now),
         });
     }
 
@@ -451,7 +499,9 @@ export class Grouper {
     titleOf(entry) {
         const ind = entry.indicator;
         try {
-            return ind.accessibleName || ind.title || ind.id || _('Unknown app');
+            const tooltipTitle = entry.tooltipTitle ?? this._cachedTooltipTitle(entry);
+            return Core.pickTitle({accessibleName: ind.accessibleName ?? '', tooltipTitle,
+                title: ind.title ?? '', id: ind.id ?? ''}) || _('Unknown app');
         } catch {
             return ind.id || _('Unknown app');
         }
@@ -527,6 +577,54 @@ export class Grouper {
             return GLib.SOURCE_REMOVE;
         });
         this._idles.add(id);
+    }
+
+    /** The ToolTip title, when the AppIndicators proxy has it cached; '' otherwise */
+    _cachedTooltipTitle(entry) {
+        try {
+            // ToolTip = (icon name, icon pixmaps, title, description)
+            return entry.indicator._proxy?.get_cached_property('ToolTip')?.deep_unpack()?.[2] ?? '';
+        } catch {
+            return '';
+        }
+    }
+
+    /**
+     * Electron apps leave Title empty and name themselves only in the ToolTip, which the
+     * AppIndicators proxy does not always cache: ask the app once, then refresh the name.
+     */
+    _fetchTooltipTitle(entry) {
+        if (entry.tooltipAsked)
+            return;
+        entry.tooltipAsked = true;
+        const proxy = entry.indicator._proxy;
+        if (!proxy?.gConnection || !proxy.gNameOwner)
+            return;
+        proxy.gConnection.call(proxy.gNameOwner, proxy.gObjectPath, 'org.freedesktop.DBus.Properties', 'Get',
+            new GLib.Variant('(ss)', [proxy.gInterfaceName, 'ToolTip']), null, Gio.DBusCallFlags.NONE, 2000,
+            null, (conn, res) => {
+                try {
+                    const [value] = conn.call_finish(res).deep_unpack();
+                    const title = value.deep_unpack()?.[2] ?? '';
+                    if (!title || !this._entries.has(entry.key))
+                        return;
+                    entry.tooltipTitle = title;
+                    this._refresh(entry);
+                    this._button?.updateRow(entry);
+                } catch {
+                    // no tooltip: keep the name we have
+                }
+            });
+    }
+
+    /** Quit = switch the extension off, like its switch in the Extensions app; all icons go back to the panel */
+    quit() {
+        const uuid = this._extension.uuid;
+        this._button?.menu.close(BoxPointer.PopupAnimation.NONE);
+        GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
+            Main.extensionManager.disableExtension(uuid);
+            return GLib.SOURCE_REMOVE;
+        });
     }
 
     openPreferences() {

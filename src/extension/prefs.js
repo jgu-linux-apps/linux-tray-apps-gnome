@@ -153,9 +153,10 @@ export default class TrayAppsPreferences extends ExtensionPreferences {
             description: _('A red badge on the group icon shows how many grouped apps have something new. ' +
                 'It clears when you open the app from the group menu, or when the app clears it.'),
         });
-        badge.add(switchRow(settings, 'badge-on-icon-change', _('Any icon change counts as news'),
-            _('Most apps show news by changing their tray icon. ' +
-              'When off, only apps that ask for attention count.')));
+        badge.add(switchRow(settings, 'badge-on-icon-change', _('A changed picture counts as news'),
+            _('For apps whose tray icon is a picture (e.g. Electron apps). Apps with named icons ' +
+              'count only when the name says so, like "…-unread". Icons that change all the time ' +
+              'are ignored.')));
         badge.add(switchRow(settings, 'show-badge-count', _('Show the number on the badge'),
             _('When off, the badge is a plain dot')));
         page.add(badge);

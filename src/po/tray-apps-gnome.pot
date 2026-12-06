@@ -59,13 +59,14 @@ msgid ""
 msgstr ""
 
 #: extension/prefs.js:156
-msgid "Any icon change counts as news"
+msgid "A changed picture counts as news"
 msgstr ""
 
 #: extension/prefs.js:157
 msgid ""
-"Most apps show news by changing their tray icon. When off, only apps that "
-"ask for attention count."
+"For apps whose tray icon is a picture (e.g. Electron apps). Apps with named "
+"icons count only when the name says so, like \"…-unread\". Icons that change "
+"all the time are ignored."
 msgstr ""
 
 #: extension/prefs.js:159
@@ -166,7 +167,11 @@ msgid "No grouped apps are running"
 msgstr ""
 
 #: extension/lib/group.js:137
-msgid "Choose apps…"
+msgid "Show window"
+msgstr ""
+
+#: extension/lib/group.js
+msgid "Quit"
 msgstr ""
 
 #: extension/lib/group.js:448 extension/lib/group.js:450

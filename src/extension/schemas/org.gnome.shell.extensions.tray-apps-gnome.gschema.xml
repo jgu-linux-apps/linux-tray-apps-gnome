@@ -19,7 +19,7 @@
     <key name="badge-on-icon-change" type="b">
       <default>true</default>
       <summary>Badge when a grouped app changes its icon</summary>
-      <description>Most apps show news by swapping their tray icon. When off, only NeedsAttention and icon names with "unread" or "attention" count.</description>
+      <description>For tray icons that are pictures without a meaningful name. Named icons count only when the name says so ("unread", "missed", "alert"…). When off, only NeedsAttention and such names count.</description>
     </key>
     <key name="show-badge-count" type="b">
       <default>true</default>

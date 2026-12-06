@@ -50,14 +50,15 @@ msgid ""
 msgstr "Czerwona plakietka na ikonie grupy pokazuje, ile zgrupowanych aplikacji ma coś nowego. Znika, gdy otworzysz aplikację z menu grupy albo gdy aplikacja sama ją wyczyści."
 
 #: extension/prefs.js:156
-msgid "Any icon change counts as news"
-msgstr "Każda zmiana ikony oznacza nowość"
+msgid "A changed picture counts as news"
+msgstr "Zmiana obrazka ikony oznacza nowość"
 
 #: extension/prefs.js:157
 msgid ""
-"Most apps show news by changing their tray icon. When off, only apps that "
-"ask for attention count."
-msgstr "Większość aplikacji sygnalizuje nowości zmianą ikony w zasobniku. Po wyłączeniu liczą się tylko aplikacje, które same proszą o uwagę."
+"For apps whose tray icon is a picture (e.g. Electron apps). Apps with named "
+"icons count only when the name says so, like \"…-unread\". Icons that change "
+"all the time are ignored."
+msgstr "Dla aplikacji, których ikona w zasobniku jest obrazkiem (np. aplikacje Electron). Aplikacje z nazwanymi ikonami liczą się tylko wtedy, gdy nazwa to mówi, np. „…-unread”. Ikony zmieniające się cały czas są pomijane."
 
 #: extension/prefs.js:159
 msgid "Show the number on the badge"
@@ -157,8 +158,12 @@ msgid "No grouped apps are running"
 msgstr "Żadna zgrupowana aplikacja nie działa"
 
 #: extension/lib/group.js:137
-msgid "Choose apps…"
-msgstr "Wybierz aplikacje…"
+msgid "Show window"
+msgstr "Pokaż okno"
+
+#: extension/lib/group.js
+msgid "Quit"
+msgstr "Zakończ"
 
 #: extension/lib/group.js:448 extension/lib/group.js:450
 msgid "Unknown app"

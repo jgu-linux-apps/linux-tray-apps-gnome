@@ -4,8 +4,21 @@
 /** Panel buttons of the Ubuntu AppIndicators extension live in Main.panel.statusArea under this prefix. */
 export const APPINDICATOR_PREFIX = 'appindicator-';
 
-/** Icon names that mean "something new" by convention (the JGu apps use "-unread"). */
-const ATTENTION_NAME = /(unread|attention|notif|badge|alert)/i;
+/** Icon names that mean "something new" by convention (the JGu apps use "-unread", "-missed"…). */
+const ATTENTION_NAME = /(unread|attention|notif|badge|alert|missed|ringing)/i;
+
+/** Electron/Chromium writes its tray pictures to temp files named like this: a picture, not a name */
+const GENERATED_NAME = /^status_icon_\d+$/;
+
+/**
+ * true when the icon name says what the icon means (e.g. "app-tray-unread"), so the name alone
+ * decides whether there is news. Other changes of a named icon (light/dark, idle/offline,
+ * unread back to read) are not news. Pictures without a meaningful name fall back to
+ * "the picture changed".
+ */
+export function hasMeaningfulName(iconName) {
+    return !!iconName && !GENERATED_NAME.test(iconName);
+}
 
 /** How many apps the "known apps" list keeps (the most recently seen ones). */
 export const KNOWN_APPS_LIMIT = 60;
@@ -31,16 +44,69 @@ export function iconSignature({name = '', theme = '', status = '', pixmapDigest 
  * Does a grouped app have something new?
  *  - the app asks for attention (SNI Status NeedsAttention),
  *  - its icon name says so ("…-unread"),
- *  - or (optional) its icon differs from the one the user last saw.
+ *  - or (optional) its icon is a picture without a meaningful name and differs from the one
+ *    the user last saw.
  */
-export function hasAttention({status, iconName, signature, baseline, badgeOnIconChange}) {
+export function hasAttention({status, iconName, signature, baseline, badgeOnIconChange,
+    settled = true, live = false}) {
     if (status === 'NeedsAttention')
         return true;
     if (iconName && ATTENTION_NAME.test(iconName))
         return true;
-    if (badgeOnIconChange && baseline !== null && baseline !== undefined && signature !== baseline)
+    if (badgeOnIconChange && !hasMeaningfulName(iconName) && settled && !live &&
+        baseline !== null && baseline !== undefined && signature !== baseline)
         return true;
     return false;
+}
+
+/*
+ * "Live" icons: some apps redraw their tray icon all the time (a CPU graph, a temperature,
+ * a weather picture). Such changes are not news. An app counts as live when it shows
+ * LIVE_DISTINCT different icons within LIVE_WINDOW_S seconds, and stays live until its icon
+ * has not changed for LIVE_QUIET_S seconds. A messenger that flips between "read" and
+ * "unread" shows two or three icons, so it never counts as live.
+ * An icon change only counts once the icon has stayed the same for SETTLE_S seconds,
+ * so a live icon never flashes the badge before it is recognised.
+ */
+export const LIVE_WINDOW_S = 300;
+export const LIVE_DISTINCT = 5;
+export const LIVE_QUIET_S = 600;
+export const SETTLE_S = 5;
+
+/** Record that an app's icon changed to `signature` at `now` (seconds); returns the new state */
+export function noteIconChange(state, signature, now) {
+    const wasLive = isLive(state, now);
+    const changes = [...(state?.changes ?? []), {t: now, signature}]
+        .filter(c => now - c.t <= LIVE_WINDOW_S);
+    const distinct = new Set(changes.map(c => c.signature)).size;
+    return {changes, lastChange: now, live: wasLive || distinct >= LIVE_DISTINCT};
+}
+
+/** Is the app's icon live at `now`? */
+export function isLive(state, now) {
+    return !!state?.live && now - (state.lastChange ?? 0) <= LIVE_QUIET_S;
+}
+
+/** Has the icon stayed the same long enough to count as a change? */
+export function isSettled(state, now) {
+    return !state || now - (state.lastChange ?? 0) >= SETTLE_S;
+}
+
+/** Ids and titles that say nothing to the user: Electron's "chrome_status_icon_1" and the like */
+const GENERIC_TITLE = /^(chrome|[\w.-]+)_status_icon_\d+$/i;
+
+/**
+ * The name to show for a tray app: the first of the candidates that is not empty, not just
+ * the SNI Id and not a generic Electron name. Electron apps leave Title empty and put their
+ * real name in the ToolTip title ("Linux WhazzApp").
+ */
+export function pickTitle({accessibleName = '', tooltipTitle = '', title = '', id = ''} = {}) {
+    const good = t => typeof t === 'string' && t.trim() !== '' && t !== id && !GENERIC_TITLE.test(t);
+    for (const t of [accessibleName, tooltipTitle, title]) {
+        if (good(t))
+            return t.trim();
+    }
+    return accessibleName || title || id || '';
 }
 
 /** Badge text for the group icon: '' hides it, '•' when counts are off */

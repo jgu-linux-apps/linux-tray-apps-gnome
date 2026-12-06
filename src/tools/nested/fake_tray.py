@@ -12,6 +12,8 @@ SNI_XML = """<node><interface name="org.kde.StatusNotifierItem">
 <property name="Title" type="s" access="read"/><property name="Status" type="s" access="read"/>
 <property name="IconName" type="s" access="read"/><property name="IconThemePath" type="s" access="read"/>
 <property name="AttentionIconName" type="s" access="read"/>
+<property name="IconPixmap" type="a(iiay)" access="read"/>
+<property name="ToolTip" type="(sa(iiay)ss)" access="read"/>
 <property name="Menu" type="o" access="read"/><property name="ItemIsMenu" type="b" access="read"/>
 <method name="Activate"><arg type="i" direction="in"/><arg type="i" direction="in"/></method>
 <method name="SecondaryActivate"><arg type="i" direction="in"/><arg type="i" direction="in"/></method>
@@ -77,12 +79,24 @@ class Item:
         self.path = "/StatusNotifierItem"
         self.name = None
 
+    def pixmap(self):
+        """an icon "pixmap:RRGGBB" is drawn as a 16x16 picture of that colour, with no icon name"""
+        if not self.icon.startswith("pixmap:"):
+            return []
+        rgb = bytes.fromhex(self.icon[7:])
+        return [(16, 16, (bytes([255]) + rgb) * 256)]
+
     def get(self, prop):
+        named = "" if self.icon.startswith("pixmap:") else self.icon
+        # a title "~Name" mimics Electron: empty Title, the name only in the ToolTip
+        electron = self.title.startswith("~")
+        name = self.title[1:] if electron else self.title
         return {
             "Category": GLib.Variant("s", "ApplicationStatus"), "Id": GLib.Variant("s", self.id),
-            "Title": GLib.Variant("s", self.title), "Status": GLib.Variant("s", self.status),
-            "IconName": GLib.Variant("s", self.icon), "IconThemePath": GLib.Variant("s", ""),
-            "AttentionIconName": GLib.Variant("s", ""),
+            "Title": GLib.Variant("s", "" if electron else name),
+            "ToolTip": GLib.Variant("(sa(iiay)ss)", ("", [], name, "")), "Status": GLib.Variant("s", self.status),
+            "IconName": GLib.Variant("s", named), "IconThemePath": GLib.Variant("s", ""),
+            "AttentionIconName": GLib.Variant("s", ""), "IconPixmap": GLib.Variant("a(iiay)", self.pixmap()),
             "Menu": GLib.Variant("o", "/MenuBar"), "ItemIsMenu": GLib.Variant("b", False),
         }.get(prop)
 
@@ -95,7 +109,7 @@ class Item:
         # properties-changed too, for hosts that watch that instead
         self.conn.emit_signal(None, self.path, "org.freedesktop.DBus.Properties", "PropertiesChanged",
                               GLib.Variant("(sa{sv}as)", ("org.kde.StatusNotifierItem",
-                                                          {"IconName": GLib.Variant("s", self.icon),
+                                                          {"IconName": GLib.Variant("s", "" if self.icon.startswith("pixmap:") else self.icon),
                                                            "Status": GLib.Variant("s", self.status)}, [])))
 
 
@@ -108,6 +122,8 @@ def register(item):
 
 def start_item(spec):
     parts = spec.split(":")
+    if len(parts) > 2 and parts[1] == "pixmap":  # "id:pixmap:RRGGBB:Title"
+        parts[1:3] = [f"pixmap:{parts[2]}"]
     sid, icon = parts[0], parts[1]
     title = parts[2] if len(parts) > 2 else sid
     conn = Gio.DBusConnection.new_for_address_sync(

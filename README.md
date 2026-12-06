@@ -25,9 +25,9 @@ Most JGu Linux Apps have a tray icon, and the top panel runs out of space. This 
   - Clicking a row does what a single click on the app's own tray icon does: it opens the app's tray menu (under the group icon), or the app's window when the app has no menu.
   - Apps that have both a menu and a window get a small "open" button on their row.
   - A middle click works as on the tray icon.
-  - **Choose apps…** opens Settings.
+  - At the bottom, as in the tray menus of the JGu apps: **Show window** opens the extension's settings window, **Quit** switches the extension off (all icons go back to the panel; switch it on again in the Extensions app).
 - **Attention badge**:
-  - A grouped app changes its icon or reports `NeedsAttention`. The group icon then gets a red dot with the number of apps that have news, and the app's row gets a dot.
+  - A grouped app reports `NeedsAttention`, its icon name says so (`…-unread`, `…-missed`, `…-alert`), or, for icons drawn as pictures, its picture changes and stays (icons that change all the time, like a live CPU graph, are ignored). The group icon then gets a red dot with the number of apps that have news, and the app's row gets a dot.
   - The dot clears when you open that app from the menu.
 - **Preferences** (libadwaita, Aurora):
   - A list of running tray apps, each with an "in group" switch.
@@ -67,7 +67,7 @@ Log out and back in (on Wayland GNOME Shell loads new extensions only at login),
 gnome-extensions enable tray-apps-gnome@jgu
 ```
 
-Open the settings from the group icon (**Choose apps…**) or with `gnome-extensions prefs tray-apps-gnome@jgu`, and switch on the apps you want in the group.
+Open the settings from the group icon (**Show window**) or with `gnome-extensions prefs tray-apps-gnome@jgu`, and switch on the apps you want in the group.
 
 To uninstall: `gnome-extensions disable tray-apps-gnome@jgu`, then `sudo apt remove linux-tray-apps-gnome`. All icons come back to the panel.
 
@@ -86,6 +86,9 @@ To uninstall: `gnome-extensions disable tray-apps-gnome@jgu`, then `sudo apt rem
 
 ## Version history
 
+- **0.0.4** (2026-12-06): **Show window** and **Quit** at the bottom of the group menu (Quit switches the extension off). Electron apps show their real name ("Linux WhazzApp" instead of "chrome_status_icon_1"), taken from the tray icon's tooltip.
+- **0.0.3** (2026-12-06): apps with named tray icons (all JGu apps) light the badge only when the icon name says so ("…-unread", "…-missed", "…-alert"), so a mail read in the app, or a light/dark switch, no longer leaves a badge. The "picture changed" rule now applies only to icons drawn as pictures (e.g. Electron apps).
+- **0.0.2** (2026-12-06): apps whose tray icon changes all the time (a live CPU graph, a weather picture) no longer light the badge; an icon change counts only after it has stayed for 5 seconds.
 - **0.0.1** (2026-12-06): first release. Group icon with Aurora menu, opt-in grouping per app, attention badge, settings window, Polish translation.
 
 ## License

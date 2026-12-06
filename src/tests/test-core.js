@@ -23,13 +23,61 @@ const s2 = Core.iconSignature({name: 'app-tray-unread', theme: '/t', status: 'Ac
 eq(s1 === s2, false, 'signature changes with icon');
 eq(Core.iconSignature({}), '|||', 'empty signature');
 
-const base = {status: 'Active', iconName: 'app-tray', signature: s1, baseline: s1, badgeOnIconChange: true};
+// pictures (no meaningful name) count any change; named icons count only names that say so
+const base = {status: 'Active', iconName: '', signature: s1, baseline: s1, badgeOnIconChange: true};
+const named = {...base, iconName: 'linux-icloud-mail-tray-light', signature: s2};
+eq(Core.hasAttention(named), false, 'named icon: read again after unread is no news');
+eq(Core.hasAttention({...named, iconName: 'linux-icloud-mail-tray-dark'}), false, 'named icon: theme flip is no news');
+eq(Core.hasAttention({...named, iconName: 'linux-icloud-mail-tray-dark-unread'}), true, 'named icon: unread');
+eq(Core.hasAttention({...named, iconName: 'lica-tray-missed'}), true, 'missed call');
+eq(Core.hasAttention({...named, iconName: 'lica-tray-offline'}), false, 'offline is no news');
+eq(Core.hasAttention({...base, iconName: 'status_icon_3', signature: s2}), true, 'Electron temp icon counts as a picture');
+eq(Core.hasMeaningfulName(''), false, 'empty name');
+eq(Core.hasMeaningfulName('status_icon_0'), false, 'Electron temp name');
+eq(Core.hasMeaningfulName('lgc-tray2-light'), true, 'real name');
 eq(Core.hasAttention(base), false, 'same icon, no news');
 eq(Core.hasAttention({...base, signature: s2}), true, 'icon changed');
 eq(Core.hasAttention({...base, signature: s2, badgeOnIconChange: false}), false, 'icon change ignored when off');
 eq(Core.hasAttention({...base, status: 'NeedsAttention'}), true, 'NeedsAttention');
 eq(Core.hasAttention({...base, iconName: 'lgc-tray2-dark-unread', badgeOnIconChange: false}), true, 'unread name');
 eq(Core.hasAttention({...base, baseline: null, signature: s2}), false, 'no baseline yet');
+
+eq(Core.hasAttention({...base, signature: s2, settled: false}), false, 'icon change not settled yet');
+eq(Core.hasAttention({...base, signature: s2, live: true}), false, 'live icon change is no news');
+eq(Core.hasAttention({...base, status: 'NeedsAttention', live: true}), true, 'live app can still ask for attention');
+
+// a messenger flipping between two icons never becomes live
+let st = null;
+for (let i = 0; i < 20; i++)
+    st = Core.noteIconChange(st, i % 2 ? 'unread' : 'read', i * 4);
+eq(Core.isLive(st, 80), false, 'two icons are not live');
+// a CPU graph redrawn every 3 s becomes live after a few ticks
+st = null;
+for (let i = 0; i < 5; i++)
+    st = Core.noteIconChange(st, `cpu${i}`, 100 + i * 3);
+eq(Core.isLive(st, 112), true, 'five different icons are live');
+eq(Core.isSettled(st, 113), false, 'just changed: not settled');
+eq(Core.isSettled(st, 112 + Core.SETTLE_S), true, 'settled after SETTLE_S');
+eq(Core.isLive(st, 112 + Core.LIVE_QUIET_S + 1), false, 'live ends after a quiet spell');
+eq(Core.isLive(Core.noteIconChange(st, 'cpu9', 130), 130), true, 'stays live while it keeps changing');
+// changes spread wider than the window do not add up
+st = null;
+for (let i = 0; i < 6; i++)
+    st = Core.noteIconChange(st, `slow${i}`, i * (Core.LIVE_WINDOW_S / 2));
+eq(Core.isLive(st, 5 * Core.LIVE_WINDOW_S / 2), false, 'slow changes are not live');
+eq(Core.isSettled(null, 0), true, 'no change yet: settled');
+
+eq(Core.pickTitle({accessibleName: '', tooltipTitle: 'Linux WhazzApp', title: '', id: 'chrome_status_icon_1'}),
+    'Linux WhazzApp', 'Electron app: tooltip title');
+eq(Core.pickTitle({accessibleName: 'chrome_status_icon_1', tooltipTitle: 'Linux WhazzApp', title: '', id: 'chrome_status_icon_1'}),
+    'Linux WhazzApp', 'accessible name equal to the id is skipped');
+eq(Core.pickTitle({accessibleName: 'Claude_status_icon_1', tooltipTitle: 'Claude', id: 'Claude_status_icon_1'}),
+    'Claude', 'Claude Electron app');
+eq(Core.pickTitle({accessibleName: 'linux-icloud-calendar', tooltipTitle: 'Linux iCloud Calendar',
+    title: 'linux-icloud-calendar', id: 'linux-icloud-calendar'}), 'Linux iCloud Calendar', 'title equal to id');
+eq(Core.pickTitle({accessibleName: 'Linux Google Chat', tooltipTitle: 'Linux Google Chat', id: 'x'}),
+    'Linux Google Chat', 'normal app keeps its name');
+eq(Core.pickTitle({id: 'chrome_status_icon_1'}), 'chrome_status_icon_1', 'nothing better: the id');
 
 eq(Core.badgeText(0, true), '', 'no badge');
 eq(Core.badgeText(3, true), '3', 'count');

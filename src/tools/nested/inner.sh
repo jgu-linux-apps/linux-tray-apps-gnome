@@ -28,7 +28,7 @@ step "shell up"
 ev "Main.overview.hide(); return Object.keys(Main.panel.statusArea)"
 
 export WAYLAND_DISPLAY=$(ls "$XDG_RUNTIME_DIR" | grep -E '^wayland-[0-9]+$' | head -1)
-python3 "$HERE/fake_tray.py" "$LOG" "fake-weather:weather-few-clouds:Weather" "fake-chat:emblem-default:Chat" &
+python3 "$HERE/fake_tray.py" "$LOG" "fake-weather:weather-few-clouds:Weather" "fake-chat:emblem-default:Chat" "fake-pic:pixmap:3060c0:~Pictures" &
 GDK_BACKEND=wayland python3 "$HERE/menu_tray.py" "$LOG" 2>"$OUT/menu_tray.err" &
 sleep 4
 step "tray icons registered"
@@ -36,30 +36,54 @@ ev "return Object.keys(Main.panel.statusArea).filter(k => k.startsWith('appindic
 gs get $TAG running-ids
 shot 01-nothing-grouped
 
-step "group fake-chat and fake-menu (fake-weather stays)"
-gs set $TAG grouped-ids "['fake-chat', 'fake-menu']"
+step "group fake-chat, fake-pic and fake-menu (fake-weather stays)"
+gs set $TAG grouped-ids "['fake-chat', 'fake-pic', 'fake-menu']"
 sleep 1
 ev "return Object.keys(Main.panel.statusArea).filter(k => k.startsWith('appindicator-')).map(k => [Main.panel.statusArea[k]._indicator.id, Main.panel.statusArea[k].container.visible])"
 ev "const b = Main.panel.statusArea['tray-apps-gnome']; return {rows: [...b._rows.values()].map(r => r._label.text), badge: b._badge.visible ? b._badge.text : ''}"
 shot 02-grouped
 
-step "fake-chat swaps its icon -> badge"
+step "fake-chat (named icon) goes to a name without news -> no badge"
 gdbus call --session -d org.jgu.FakeTray -o /org/jgu/FakeTray -m org.jgu.FakeTray.SetIcon fake-chat emblem-important >/dev/null
+sleep 6
+ev "const b = Main.panel.statusArea['tray-apps-gnome']; return {namedChangeBadge: b._badge.visible ? b._badge.text : ''}"
+step "fake-chat named icon says unread -> badge at once"
+gdbus call --session -d org.jgu.FakeTray -o /org/jgu/FakeTray -m org.jgu.FakeTray.SetIcon fake-chat mail-unread >/dev/null
 sleep 1
+ev "const b = Main.panel.statusArea['tray-apps-gnome']; return {unreadBadge: b._badge.visible ? b._badge.text : ''}"
+step "back to a calm name -> badge clears without opening the app"
+gdbus call --session -d org.jgu.FakeTray -o /org/jgu/FakeTray -m org.jgu.FakeTray.SetIcon fake-chat emblem-default >/dev/null
+sleep 1
+ev "const b = Main.panel.statusArea['tray-apps-gnome']; return {calmBadge: b._badge.visible ? b._badge.text : ''}"
+
+step "fake-pic (a picture icon) changes -> no badge at once, badge once the picture settles"
+gdbus call --session -d org.jgu.FakeTray -o /org/jgu/FakeTray -m org.jgu.FakeTray.SetIcon fake-pic pixmap:c08030 >/dev/null
+sleep 1
+ev "const b = Main.panel.statusArea['tray-apps-gnome']; return {badgeBeforeSettle: b._badge.visible ? b._badge.text : ''}"
+sleep 5
 ev "const b = Main.panel.statusArea['tray-apps-gnome']; return {badge: b._badge.visible ? b._badge.text : '', dots: [...b._rows.values()].map(r => [r._label.text, r._dot.visible])}"
 shot 02b-badge-in-panel
 ev "Main.panel.statusArea['tray-apps-gnome'].menu.open(); return true"
 sleep 1
 shot 03-menu-with-badge
 
-step "click the Chat row -> Activate, badge clears"
-ev "const b = Main.panel.statusArea['tray-apps-gnome']; const row = [...b._rows.values()].find(r => r._label.text === 'Chat'); row.activate(null); return true"
+step "click the Pictures row -> Activate, badge clears"
+ev "const b = Main.panel.statusArea['tray-apps-gnome']; const row = [...b._rows.values()].find(r => r._label.text === 'Pictures'); row.activate(null); return true"
 sleep 1
-grep "fake-chat Activate" "$LOG" && echo "activate OK"
+grep "fake-pic Activate" "$LOG" && echo "activate OK"
 ev "const b = Main.panel.statusArea['tray-apps-gnome']; return {badge: b._badge.visible ? b._badge.text : '', open: b.menu.isOpen}"
 
+step "fake-pic redraws its icon every second (a live icon) -> never a badge"
+for icon in pixmap:c03030 pixmap:30c030 pixmap:c0c030 pixmap:30c0c0 pixmap:c030c0 pixmap:808080 pixmap:3060c0; do
+    gdbus call --session -d org.jgu.FakeTray -o /org/jgu/FakeTray -m org.jgu.FakeTray.SetIcon fake-pic $icon >/dev/null
+    sleep 1
+    ev "const b = Main.panel.statusArea['tray-apps-gnome']; return '$icon badge=' + (b._badge.visible ? b._badge.text : '')"
+done
+sleep 6
+ev "const b = Main.panel.statusArea['tray-apps-gnome']; return {badgeAfterLive: b._badge.visible ? b._badge.text : ''}"
+
 step "click the Menu App row -> its own menu under the group icon"
-ev "const b = Main.panel.statusArea['tray-apps-gnome']; b.menu.open(); const row = [...b._rows.values()].find(r => r._label.text !== 'Chat'); row.activate(null); return row._label.text"
+ev "const b = Main.panel.statusArea['tray-apps-gnome']; b.menu.open(); const row = [...b._rows.values()].find(r => r._label.text === 'Menu App'); row.activate(null); return row._label.text"
 sleep 1.5
 ev "const e = Object.values(Main.panel.statusArea).find(x => x?._indicator?.id === 'fake-menu'); return {open: e.menu.isOpen, items: e.menu._getMenuItems().map(i => i.label?.text ?? '')}"
 shot 04-app-menu
@@ -97,6 +121,14 @@ ev "return global.get_window_actors().map(a => a.meta_window.get_title())"
 shot 06-prefs
 ev "for (const a of global.get_window_actors()) a.meta_window.delete(global.get_current_time()); return true"
 sleep 1
+
+step "bottom of the group menu: Show window and Quit"
+ev "const b = Main.panel.statusArea['tray-apps-gnome']; return b.menu._getMenuItems().slice(-2).map(i => i.label?.text ?? '')"
+step "Quit -> the extension switches off, every icon back in the panel"
+ev "const b = Main.panel.statusArea['tray-apps-gnome']; b.menu.open(); b.menu._getMenuItems().at(-1).activate(Clutter.get_current_event()); return true"
+sleep 3
+ev "return {state: Main.extensionManager.lookup('tray-apps-gnome@jgu').state, group: !!Main.panel.statusArea['tray-apps-gnome'], icons: Object.keys(Main.panel.statusArea).filter(k => k.startsWith('appindicator-')).map(k => [Main.panel.statusArea[k]._indicator.id, Main.panel.statusArea[k].container.visible])}"
+shot 07-after-quit
 
 step "shell errors mentioning tray-apps"
 grep -i -E "tray-apps|JS ERROR|TypeError|already disposed|allocate a size" "$OUT/shell.log" | grep -v "^$" | head -20
