@@ -1,0 +1,4 @@
+# Built packages (published in GitHub Releases, not in git)
+src/dist/
+*.deb
+*.zip

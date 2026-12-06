@@ -1,0 +1,50 @@
+/* panel */
+.tag-panel-icon { icon-size: 18px; }
+.tag-badge {
+    min-width: 13px;
+    height: 13px;
+    padding: 0 3px;
+    border-radius: 7px;
+    background-color: #ef4444;
+    color: #ffffff;
+    font-size: 8.5pt;
+    font-weight: bold;
+    text-align: center;
+}
+
+/* rows */
+.tag-menu { min-width: 260px; }
+.tag-row { spacing: 10px; }
+.tag-row-icon { min-width: 22px; }
+.tag-row-title { font-weight: normal; }
+.tag-row-dot { width: 9px; height: 9px; border-radius: 5px; background-color: #ef4444; }
+.tag-row-open { padding: 4px; border-radius: 6px; }
+.tag-row-open:hover { background-color: rgba(127, 127, 127, 0.18); }
+.tag-muted { font-size: 0.9em; }
+
+/* Aurora: the shared look of the JGu Linux Apps series (card, borders, hover) */
+.tag-menu.tag-aurora { border-radius: 14px; }
+.tag-menu.tag-aurora.tag-light {
+    background-gradient-direction: vertical;
+    background-gradient-start: #fbfaff;
+    background-gradient-end: #eef4ff;
+    color: #1f1a3a;
+    border: 1px solid #dcd5f7;
+}
+.tag-menu.tag-aurora.tag-dark {
+    background-gradient-direction: vertical;
+    background-gradient-start: #14172b;
+    background-gradient-end: #0c0e1a;
+    color: #ecebff;
+    border: 1px solid #2c3150;
+}
+.tag-aurora.tag-light .popup-menu-item { color: #1f1a3a; }
+.tag-aurora.tag-dark .popup-menu-item { color: #ecebff; }
+.tag-aurora.tag-light .popup-menu-item:hover,
+.tag-aurora.tag-light .popup-menu-item:focus { background-color: #efebff; box-shadow: inset 3px 0 0 #7c5cff; }
+.tag-aurora.tag-dark .popup-menu-item:hover,
+.tag-aurora.tag-dark .popup-menu-item:focus { background-color: #1e2340; box-shadow: inset 3px 0 0 #22d3ee; }
+.tag-aurora.tag-light .popup-separator-menu-item-separator { background-color: #e6e1fa; }
+.tag-aurora.tag-dark .popup-separator-menu-item-separator { background-color: #252a45; }
+.tag-aurora.tag-light .tag-muted { color: #6b6590; }
+.tag-aurora.tag-dark .tag-muted { color: #a3a1c8; }

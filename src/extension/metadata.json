@@ -1,0 +1,10 @@
+{
+  "uuid": "tray-apps-gnome@jgu",
+  "name": "Tray Apps",
+  "description": "Puts the tray icons you choose under one icon in the top bar.\n\n* Pick the apps in Settings; the rest keep their own icon in the panel\n* Click an app in the group menu to do what clicking its own icon does (its menu or its window)\n* A red badge on the group icon when a grouped app shows something new\n* Desktop notifications are not touched\n\nRequires the Ubuntu AppIndicators extension.",
+  "shell-version": ["51"],
+  "url": "https://github.com/jgu-linux-apps/linux-tray-apps-gnome",
+  "version-name": "0.0.1",
+  "settings-schema": "org.gnome.shell.extensions.tray-apps-gnome",
+  "gettext-domain": "tray-apps-gnome"
+}

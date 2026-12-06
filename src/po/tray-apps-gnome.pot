@@ -1,0 +1,174 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-06 00:31+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: extension/prefs.js:61
+msgid "Apps"
+msgstr ""
+
+#: extension/prefs.js:67
+msgid "Tray apps"
+msgstr ""
+
+#: extension/prefs.js:68
+msgid ""
+"Switch on the apps you want under the group icon. The others keep their own "
+"icon in the top bar. Nothing is grouped until you choose."
+msgstr ""
+
+#: extension/prefs.js:74
+msgid "No tray apps seen yet"
+msgstr ""
+
+#: extension/prefs.js:75
+msgid "Start an app that has a tray icon and it appears here."
+msgstr ""
+
+#: extension/prefs.js:80
+msgid "Forget apps that are not running"
+msgstr ""
+
+#: extension/prefs.js:146
+msgid "Settings"
+msgstr ""
+
+#: extension/prefs.js:152
+msgid "Badge"
+msgstr ""
+
+#: extension/prefs.js:153
+msgid ""
+"A red badge on the group icon shows how many grouped apps have something "
+"new. It clears when you open the app from the group menu, or when the app "
+"clears it."
+msgstr ""
+
+#: extension/prefs.js:156
+msgid "Any icon change counts as news"
+msgstr ""
+
+#: extension/prefs.js:157
+msgid ""
+"Most apps show news by changing their tray icon. When off, only apps that "
+"ask for attention count."
+msgstr ""
+
+#: extension/prefs.js:159
+msgid "Show the number on the badge"
+msgstr ""
+
+#: extension/prefs.js:160
+msgid "When off, the badge is a plain dot"
+msgstr ""
+
+#: extension/prefs.js:163
+msgid "Top bar"
+msgstr ""
+
+#: extension/prefs.js:164
+msgid "Hide the group icon when no grouped app is running"
+msgstr ""
+
+#: extension/prefs.js:167
+msgid "Appearance"
+msgstr ""
+
+#: extension/prefs.js:168
+msgid "Aurora (light / dark)"
+msgstr ""
+
+#: extension/prefs.js:168
+msgid "System"
+msgstr ""
+
+#: extension/prefs.js:170
+msgid "Menu and window style"
+msgstr ""
+
+#: extension/prefs.js:183
+msgid "About"
+msgstr ""
+
+#: extension/prefs.js:197
+#, javascript-format
+msgid "Version %s"
+msgstr ""
+
+#: extension/prefs.js:204
+msgid "Part of"
+msgstr ""
+
+#: extension/prefs.js:205
+msgid "Created by:"
+msgstr ""
+
+#: extension/prefs.js:206
+msgid "Supported by"
+msgstr ""
+
+#: extension/prefs.js:207
+msgid "Source code and issues"
+msgstr ""
+
+#: extension/prefs.js:214
+msgid ""
+"Tray Apps works on top of the Ubuntu AppIndicators extension. When that "
+"extension is off or changed in a way Tray Apps does not understand, nothing "
+"is hidden and every icon stays in the top bar. Desktop notifications are "
+"never touched."
+msgstr ""
+
+#: extension/prefs.js:225
+msgid "Running"
+msgstr ""
+
+#: extension/prefs.js:225
+msgid "Not running now"
+msgstr ""
+
+#: extension/prefs.js:233
+msgid "Move up"
+msgstr ""
+
+#: extension/prefs.js:238
+msgid "Move down"
+msgstr ""
+
+#: extension/prefs.js:246
+msgid "In the group"
+msgstr ""
+
+#: extension/lib/group.js:66
+msgid "Open the app"
+msgstr ""
+
+#: extension/lib/group.js:110
+msgid "Tray Apps"
+msgstr ""
+
+#: extension/lib/group.js:133
+msgid "No grouped apps are running"
+msgstr ""
+
+#: extension/lib/group.js:137
+msgid "Choose apps…"
+msgstr ""
+
+#: extension/lib/group.js:448 extension/lib/group.js:450
+msgid "Unknown app"
+msgstr ""

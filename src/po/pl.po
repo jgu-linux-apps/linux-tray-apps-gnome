@@ -1,0 +1,165 @@
+# Polish translation of Tray Apps (tray-apps-gnome@jgu).
+msgid ""
+msgstr ""
+"Project-Id-Version: tray-apps-gnome 0.0.1\n"
+"Language: pl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: extension/prefs.js:61
+msgid "Apps"
+msgstr "Aplikacje"
+
+#: extension/prefs.js:67
+msgid "Tray apps"
+msgstr "Aplikacje w zasobniku"
+
+#: extension/prefs.js:68
+msgid ""
+"Switch on the apps you want under the group icon. The others keep their own "
+"icon in the top bar. Nothing is grouped until you choose."
+msgstr "Włącz aplikacje, które mają trafić pod ikonę grupy. Pozostałe zachowują własną ikonę na górnym pasku. Nic nie jest grupowane, dopóki nie wybierzesz."
+
+#: extension/prefs.js:74
+msgid "No tray apps seen yet"
+msgstr "Nie widziano jeszcze żadnych aplikacji z ikoną w zasobniku"
+
+#: extension/prefs.js:75
+msgid "Start an app that has a tray icon and it appears here."
+msgstr "Uruchom aplikację z ikoną w zasobniku, a pojawi się tutaj."
+
+#: extension/prefs.js:80
+msgid "Forget apps that are not running"
+msgstr "Zapomnij aplikacje, które nie działają"
+
+#: extension/prefs.js:146
+msgid "Settings"
+msgstr "Ustawienia"
+
+#: extension/prefs.js:152
+msgid "Badge"
+msgstr "Plakietka"
+
+#: extension/prefs.js:153
+msgid ""
+"A red badge on the group icon shows how many grouped apps have something "
+"new. It clears when you open the app from the group menu, or when the app "
+"clears it."
+msgstr "Czerwona plakietka na ikonie grupy pokazuje, ile zgrupowanych aplikacji ma coś nowego. Znika, gdy otworzysz aplikację z menu grupy albo gdy aplikacja sama ją wyczyści."
+
+#: extension/prefs.js:156
+msgid "Any icon change counts as news"
+msgstr "Każda zmiana ikony oznacza nowość"
+
+#: extension/prefs.js:157
+msgid ""
+"Most apps show news by changing their tray icon. When off, only apps that "
+"ask for attention count."
+msgstr "Większość aplikacji sygnalizuje nowości zmianą ikony w zasobniku. Po wyłączeniu liczą się tylko aplikacje, które same proszą o uwagę."
+
+#: extension/prefs.js:159
+msgid "Show the number on the badge"
+msgstr "Pokazuj liczbę na plakietce"
+
+#: extension/prefs.js:160
+msgid "When off, the badge is a plain dot"
+msgstr "Po wyłączeniu plakietka jest zwykłą kropką"
+
+#: extension/prefs.js:163
+msgid "Top bar"
+msgstr "Górny pasek"
+
+#: extension/prefs.js:164
+msgid "Hide the group icon when no grouped app is running"
+msgstr "Ukryj ikonę grupy, gdy żadna zgrupowana aplikacja nie działa"
+
+#: extension/prefs.js:167
+msgid "Appearance"
+msgstr "Wygląd"
+
+#: extension/prefs.js:168
+msgid "Aurora (light / dark)"
+msgstr "Aurora (jasny / ciemny)"
+
+#: extension/prefs.js:168
+msgid "System"
+msgstr "Systemowy"
+
+#: extension/prefs.js:170
+msgid "Menu and window style"
+msgstr "Styl menu i okna"
+
+#: extension/prefs.js:183
+msgid "About"
+msgstr "O programie"
+
+#: extension/prefs.js:197
+#, javascript-format
+msgid "Version %s"
+msgstr "Wersja %s"
+
+#: extension/prefs.js:204
+msgid "Part of"
+msgstr "Część serii"
+
+#: extension/prefs.js:205
+msgid "Created by:"
+msgstr "Autor:"
+
+#: extension/prefs.js:206
+msgid "Supported by"
+msgstr "Wsparcie"
+
+#: extension/prefs.js:207
+msgid "Source code and issues"
+msgstr "Kod źródłowy i zgłoszenia"
+
+#: extension/prefs.js:214
+msgid ""
+"Tray Apps works on top of the Ubuntu AppIndicators extension. When that "
+"extension is off or changed in a way Tray Apps does not understand, nothing "
+"is hidden and every icon stays in the top bar. Desktop notifications are "
+"never touched."
+msgstr "Tray Apps działa na bazie rozszerzenia Ubuntu AppIndicators. Gdy to rozszerzenie jest wyłączone albo zmieni się tak, że Tray Apps go nie rozumie, nic nie jest ukrywane i każda ikona zostaje na górnym pasku. Powiadomienia na pulpicie nigdy nie są ruszane."
+
+#: extension/prefs.js:225
+msgid "Running"
+msgstr "Działa"
+
+#: extension/prefs.js:225
+msgid "Not running now"
+msgstr "Teraz nie działa"
+
+#: extension/prefs.js:233
+msgid "Move up"
+msgstr "Przesuń w górę"
+
+#: extension/prefs.js:238
+msgid "Move down"
+msgstr "Przesuń w dół"
+
+#: extension/prefs.js:246
+msgid "In the group"
+msgstr "W grupie"
+
+#: extension/lib/group.js:66
+msgid "Open the app"
+msgstr "Otwórz aplikację"
+
+#: extension/lib/group.js:110
+msgid "Tray Apps"
+msgstr "Tray Apps"
+
+#: extension/lib/group.js:133
+msgid "No grouped apps are running"
+msgstr "Żadna zgrupowana aplikacja nie działa"
+
+#: extension/lib/group.js:137
+msgid "Choose apps…"
+msgstr "Wybierz aplikacje…"
+
+#: extension/lib/group.js:448 extension/lib/group.js:450
+msgid "Unknown app"
+msgstr "Nieznana aplikacja"

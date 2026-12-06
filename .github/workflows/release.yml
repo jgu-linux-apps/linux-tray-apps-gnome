@@ -1,0 +1,53 @@
+name: Release
+
+# Pushing a tag such as v0.0.1 runs the unit tests, builds the extension zip and the .deb
+# from src/ and publishes them, together with a source archive, as a GitHub Release.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build tools
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends gjs gettext zip fakeroot libglib2.0-bin
+
+      - name: Check that the tag matches the extension version
+        run: |
+          VERSION=$(sed -n 's/.*"version-name": "\(.*\)".*/\1/p' extension/metadata.json)
+          if [ "${GITHUB_REF_NAME}" != "v${VERSION}" ]; then
+            echo "Tag ${GITHUB_REF_NAME} does not match the extension version (${VERSION})"; exit 1
+          fi
+          echo "VERSION=${VERSION}" >> "$GITHUB_ENV"
+
+      - name: Build the package (runs the unit tests)
+        run: VERSION="${VERSION}" bash packaging/build.sh
+
+      - name: Collect release files
+        run: |
+          mkdir -p ../release
+          DEB="dist/linux-tray-apps-gnome_${VERSION}_all.deb"
+          dpkg-deb -f "$DEB" Package Version Architecture
+          [ "$(dpkg-deb -f "$DEB" Version)" = "${VERSION}" ] || { echo "Package version differs from the tag"; exit 1; }
+          cp "$DEB" "dist/tray-apps-gnome@jgu.shell-extension.zip" ../release/
+          git -C .. archive --format=tar.gz --prefix=linux-tray-apps-gnome/ \
+            -o "release/linux-tray-apps-gnome-${VERSION}-src.tar.gz" HEAD
+          ls -la ../release
+
+      - name: Publish the release
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" release/* \
+            --title "linux-tray-apps-gnome ${VERSION}" \
+            --notes "Install: \`sudo apt install ./linux-tray-apps-gnome_${VERSION}_all.deb\`, log out and in, then \`gnome-extensions enable tray-apps-gnome@jgu\`. Changes: see the version history in README.md."

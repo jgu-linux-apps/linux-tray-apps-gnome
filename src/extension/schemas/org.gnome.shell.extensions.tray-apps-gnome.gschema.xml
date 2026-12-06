@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist gettext-domain="tray-apps-gnome">
+  <schema id="org.gnome.shell.extensions.tray-apps-gnome" path="/org/gnome/shell/extensions/tray-apps-gnome/">
+    <key name="grouped-ids" type="as">
+      <default>[]</default>
+      <summary>Tray apps shown in the group</summary>
+      <description>StatusNotifierItem Id of every app moved into the group, in menu order. Empty means nothing is hidden.</description>
+    </key>
+    <key name="known-apps" type="s">
+      <default>'{}'</default>
+      <summary>Tray apps seen so far</summary>
+      <description>JSON object written by the extension: Id → {title, iconName, iconThemePath, lastSeen}. Settings lists these apps.</description>
+    </key>
+    <key name="running-ids" type="as">
+      <default>[]</default>
+      <summary>Tray apps that have an icon right now</summary>
+      <description>Written by the extension so Settings can mark running apps.</description>
+    </key>
+    <key name="badge-on-icon-change" type="b">
+      <default>true</default>
+      <summary>Badge when a grouped app changes its icon</summary>
+      <description>Most apps show news by swapping their tray icon. When off, only NeedsAttention and icon names with "unread" or "attention" count.</description>
+    </key>
+    <key name="show-badge-count" type="b">
+      <default>true</default>
+      <summary>Show the number of apps with news on the badge</summary>
+    </key>
+    <key name="hide-when-empty" type="b">
+      <default>false</default>
+      <summary>Hide the group icon when no grouped app is running</summary>
+    </key>
+    <key name="theme" type="s">
+      <default>'aurora'</default>
+      <summary>Menu style</summary>
+      <description>"aurora" (the JGu Linux Apps look, light or dark following the system) or "system" (the shell's own menu style).</description>
+    </key>
+  </schema>
+</schemalist>
