@@ -8,7 +8,8 @@ TAG="org.gnome.shell.extensions.tray-apps-gnome"
 gs() { GSETTINGS_SCHEMA_DIR="$SCHEMAS" gsettings "$@"; }
 
 gsettings set org.gnome.shell disable-user-extensions false
-gsettings set org.gnome.shell enabled-extensions "['ubuntu-appindicators@ubuntu.com', 'tray-apps-gnome@jgu', 'tag-test-helper@jgu']"
+# EXTRA_EXTENSIONS: more installed extensions to run alongside, e.g. "'gnome-aurora-theme@jgu'"
+gsettings set org.gnome.shell enabled-extensions "['ubuntu-appindicators@ubuntu.com', 'tray-apps-gnome@jgu', 'tag-test-helper@jgu'${EXTRA_EXTENSIONS:+, $EXTRA_EXTENSIONS}]"
 gsettings set org.gnome.desktop.interface color-scheme "${COLOR_SCHEME:-prefer-dark}"
 
 gnome-shell --headless --virtual-monitor 1280x720 > "$OUT/shell.log" 2>&1 &

@@ -22,19 +22,17 @@
 .tag-row-open:hover { background-color: rgba(127, 127, 127, 0.18); }
 .tag-muted { font-size: 0.9em; }
 
-/* Aurora: the shared look of the JGu Linux Apps series (card, borders, hover) */
+/* Aurora: the shared look of the JGu Linux Apps series (card, borders, hover).
+   A plain background colour, not a gradient: St draws the menu's box-shadow (e.g. the soft
+   one from the Aurora Theme extension) as a hard rectangle around a gradient background. */
 .tag-menu.tag-aurora { border-radius: 14px; }
 .tag-menu.tag-aurora.tag-light {
-    background-gradient-direction: vertical;
-    background-gradient-start: #fbfaff;
-    background-gradient-end: #eef4ff;
+    background-color: #f5f7ff;
     color: #1f1a3a;
     border: 1px solid #dcd5f7;
 }
 .tag-menu.tag-aurora.tag-dark {
-    background-gradient-direction: vertical;
-    background-gradient-start: #14172b;
-    background-gradient-end: #0c0e1a;
+    background-color: #101323;
     color: #ecebff;
     border: 1px solid #2c3150;
 }

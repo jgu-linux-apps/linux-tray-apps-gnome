@@ -1,6 +1,6 @@
 # Linux-Tray-Apps-Gnome (linux-tray-apps-gnome)
 
-**Status: version 0.0.1 (2026-12-06), the first release.**
+**Status: version 0.0.5 (2026-12-22).**
 
 In the GNOME Extensions app it is called **Tray Apps**.
 
@@ -55,10 +55,10 @@ The [Ubuntu AppIndicators](https://github.com/ubuntu/gnome-shell-extension-appin
 
 ## Install
 
-Download `linux-tray-apps-gnome_0.0.1_all.deb` from [Releases](https://github.com/jgu-linux-apps/linux-tray-apps-gnome/releases), then:
+Download `linux-tray-apps-gnome_0.0.5_all.deb` from [Releases](https://github.com/jgu-linux-apps/linux-tray-apps-gnome/releases), then:
 
 ```bash
-sudo apt install ./linux-tray-apps-gnome_0.0.1_all.deb
+sudo apt install ./linux-tray-apps-gnome_0.0.5_all.deb
 ```
 
 Log out and back in (on Wayland GNOME Shell loads new extensions only at login), then:
@@ -86,6 +86,7 @@ To uninstall: `gnome-extensions disable tray-apps-gnome@jgu`, then `sudo apt rem
 
 ## Version history
 
+- **0.0.5** (2026-12-22): no more wide, hard-edged frame around the group menu when the Aurora Theme extension (or another shell theme with a soft menu shadow) is on. The menu card now has a plain background colour instead of a gradient, which St drew the shadow around as a hard rectangle.
 - **0.0.4** (2026-12-06): **Show window** and **Quit** at the bottom of the group menu (Quit switches the extension off). Electron apps show their real name ("Linux WhazzApp" instead of "chrome_status_icon_1"), taken from the tray icon's tooltip.
 - **0.0.3** (2026-12-06): apps with named tray icons (all JGu apps) light the badge only when the icon name says so ("…-unread", "…-missed", "…-alert"), so a mail read in the app, or a light/dark switch, no longer leaves a badge. The "picture changed" rule now applies only to icons drawn as pictures (e.g. Electron apps).
 - **0.0.2** (2026-12-06): apps whose tray icon changes all the time (a live CPU graph, a weather picture) no longer light the badge; an icon change counts only after it has stayed for 5 seconds.
